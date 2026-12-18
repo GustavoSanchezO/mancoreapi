@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ formato.titulo_documento }}</title>
+    <link rel="stylesheet" href="formato_montacargas.css">
+</head>
+
+<body>
+
+    <!-- ELEMENTOS FIJOS -->
+    <header class="encabezado">
+        <div class="encabezado-titulo">
+            FORMATO PREVENTIVO MONTACARGAS
+        </div>
+    </header>
+
+    <div class="marca-agua">
+        <img src="assets/logo-mancore.jpeg" alt="">
+    </div>
+
+    <footer class="pie-pagina">
+        <div class="contacto">
+            <div class="contacto-titulo">CONTACTO</div>
+            <div>mancoreindustrial@gmail.com</div>
+        </div>
+        <div class="logo">
+            <img src="assets/logo-mancore.jpeg" alt="Mancore">
+        </div>
+    </footer>
+
+    <!-- CONTENIDO PÁGINA 1 -->
+    <main class="contenido">
+
+        <section class="info-superior">
+            <div class="info-fila-titulo">
+                <h2 class="titulo-cliente">INFORMACIÓN DEL CLIENTE.</h2>
+                <div class="fecha-superior">
+                    Fecha:&nbsp;<span class="valor-dato">{{ formato.fecha_corta }}</span>
+                </div>
+            </div>
+
+            <table class="info-datos-grid">
+                <tr>
+                    <td style="width: 41%;">
+                        Nombre:&nbsp;<span class="valor-dato">{{ formato.cliente_nombre }}</span>
+                    </td>
+                    <td style="width: 35%;">
+                        Tipo de Mtto.&nbsp;
+                        <span class="mtto-opcion {{ 'activa' if formato.tipo_mantenimiento == '250 HRS.' else '' }}">250 HRS.</span>
+                        <span class="mtto-opcion {{ 'activa' if formato.tipo_mantenimiento == '1000 HRS' else '' }}">1000 HRS</span>
+                    </td>
+                    <td style="width: 24%; text-align: right;">
+                        Hrs. Serv. :&nbsp;<span class="valor-dato">{{ formato.hora_inicio }} / {{ formato.hora_fin }}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Unidad:&nbsp;<strong>{{ formato.unidad }}</strong>
+                    </td>
+                    <td>
+                        Marca:&nbsp;<strong>{{ formato.marca }}</strong>
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        Modelo:&nbsp;<strong>{{ formato.modelo }}</strong>
+                    </td>
+                    <td style="text-align: right;">
+                        Folio:&nbsp;<span class="folio-valor">{{ formato.folio }}</span>
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- INSPECCIÓN VISUAL -->
+        <div class="barra-azul">INSPECCIÓN VISUAL</div>
+
+        <section class="inspeccion-visual-contenedor">
+            <div class="visual-izquierda">
+                <div class="montacargas-diagrama">
+                    <img src="assets/montacargas.svg" alt="Montacargas">
+                    <svg class="overlay" viewBox="0 0 532.16816 468.20477">
+                        {% for c in formato.circulos_montacargas %}
+                        <circle
+                            cx="{{ c.x }}"
+                            cy="{{ c.y }}"
+                            r="{{ c.r }}"
+                            fill="none"
+                            stroke="#dc2626"
+                            stroke-width="6.5"
+                        />
+                        {% endfor %}
+                    </svg>
+                </div>
+
+                <div class="codigos-y-llantas">
+                    <table class="leyenda-codigos">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="cod">01</td><td>Abollada</td></tr>
+                            <tr><td class="cod">02</td><td>Roto</td></tr>
+                            <tr><td class="cod">03</td><td>Manchado</td></tr>
+                            <tr><td class="cod">04</td><td>Choque leve</td></tr>
+                            <tr><td class="cod">05</td><td>Mal funcionamiento</td></tr>
+                            <tr><td class="cod">06</td><td>Incompleto</td></tr>
+                            <tr><td class="cod">07</td><td>Choque Fuerte</td></tr>
+                            <tr><td class="cod">OK</td><td><strong>BUEN ESTADO</strong></td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="llantas-bloque">
+                        <div class="llantas-titulo">FRENTE</div>
+                        <div class="llantas-grid">
+                            {% set par_llantas = [
+                                (formato.llantas.delantera_izq, formato.llantas.delantera_der),
+                                (formato.llantas.trasera_izq, formato.llantas.trasera_der)
+                            ] %}
+                            {% for izq, der in par_llantas %}
+                            <div class="llantas-fila">
+                                <div class="llanta-caja">
+                                    {% if izq == 'OK' %}
+                                        <span class="check-verde">&#10004;</span>
+                                    {% elif izq == 'REP' %}
+                                        <span class="estado-rojo">REP</span>
+                                    {% elif izq == 'AJU' %}
+                                        <span class="estado-ambar">AJU</span>
+                                    {% else %}
+                                        <span>-</span>
+                                    {% endif %}
+                                </div>
+                                <img class="llanta-icono" src="assets/llanta.svg" alt="Llanta">
+                                <img class="llanta-icono" src="assets/llanta.svg" alt="Llanta">
+                                <div class="llanta-caja">
+                                    {% if der == 'OK' %}
+                                        <span class="check-verde">&#10004;</span>
+                                    {% elif der == 'REP' %}
+                                        <span class="estado-rojo">REP</span>
+                                    {% elif der == 'AJU' %}
+                                        <span class="estado-ambar">AJU</span>
+                                    {% else %}
+                                        <span>-</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="llantas-titulo">LLANTAS</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-derecha">
+                <table class="tabla-visual">
+                    <thead>
+                        <tr>
+                            <th class="col-desc">Descripción</th>
+                            <th class="col-cod">Código</th>
+                            <th class="col-obs">Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in formato.inspeccion_visual %}
+                        <tr>
+                            <td>{{ item.item }}</td>
+                            <td class="celda-cod">{{ item.codigo }}</td>
+                            <td>{{ item.observaciones or '' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- REVISIÓN PREVENTIVA + PROGRAMACIÓN / FLUIDOS -->
+        <section class="inferior-contenedor">
+            <div class="inferior-izquierda">
+                <div class="barra-azul">REVISIÓN PREVENTIVA.</div>
+
+                <div class="revision-tablas">
+                    <div class="revision-col-izq">
+                        <table class="tabla-revision">
+                            <thead>
+                                <tr>
+                                    <th class="col-rev-nombre">Revisión</th>
+                                    <th class="col-rev-check">OK</th>
+                                    <th class="col-rev-check">AJU</th>
+                                    <th class="col-rev-check">REP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in formato.revision_izq %}
+                                <tr>
+                                    <td>{{ r.item }}</td>
+                                    <td class="celda-check">
+                                        {% if r.estado == 'OK' %}X{% elif r.estado == 'N/A' %}-{% endif %}
+                                    </td>
+                                    <td class="celda-check">{% if r.estado == 'AJU' %}X{% endif %}</td>
+                                    <td class="celda-check">{% if r.estado == 'REP' %}X{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="revision-col-der">
+                        <table class="tabla-revision">
+                            <thead>
+                                <tr>
+                                    <th class="col-rev-nombre">Revisión</th>
+                                    <th class="col-rev-check">OK</th>
+                                    <th class="col-rev-check">AJU</th>
+                                    <th class="col-rev-check">REP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in formato.revision_der %}
+                                <tr>
+                                    <td>{{ r.item }}</td>
+                                    <td class="celda-check">
+                                        {% if r.estado == 'OK' %}X{% elif r.estado == 'N/A' %}-{% endif %}
+                                    </td>
+                                    <td class="celda-check">{% if r.estado == 'AJU' %}X{% endif %}</td>
+                                    <td class="celda-check">{% if r.estado == 'REP' %}X{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <div class="comentarios-caja">
+                            <div class="comentarios-titulo">Comentarios:</div>
+                            {% if formato.revision_comentarios %}
+                                {{ formato.revision_comentarios | e | replace('\n', '<br>') | safe }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="firmas-bloque">
+                    <div class="firma-linea">
+                        <span class="firma-etiqueta">TÉCNICO:</span>
+                        <span class="firma-valor">{{ formato.tecnico_nombre }}</span>
+                    </div>
+                    <div class="firma-linea">
+                        <span class="firma-etiqueta">RECIBIÓ:</span>
+                        <span class="firma-valor">{{ formato.recibio }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inferior-derecha">
+                <div class="barra-azul">PROGRAMACIÓN</div>
+
+                <table class="tabla-programacion">
+                    <thead>
+                        <tr>
+                            <th class="prog-col-titulo">Revisión</th>
+                            <th class="prog-col-estado">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="prog-label">Lubricación</td>
+                            <td class="prog-val">
+                                {% if formato.programacion.lubricacion == 'OK' %}
+                                    <span class="check-verde">&#10004;</span>
+                                {% elif formato.programacion.lubricacion == 'NO' %}
+                                    <span class="estado-rojo">&#10006;</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="prog-label">Limpieza</td>
+                            <td class="prog-val">
+                                {% if formato.programacion.limpieza == 'OK' %}
+                                    <span class="check-verde">&#10004;</span>
+                                {% elif formato.programacion.limpieza == 'NO' %}
+                                    <span class="estado-rojo">&#10006;</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="barra-azul">FLUIDOS</div>
+
+                <table class="tabla-fluidos">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Nivel</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in formato.fluidos %}
+                        <tr>
+                            <td class="fluido-label">{{ f.item }}</td>
+                            <td class="fluido-caja">
+                                {{ '-' if f.nivel == 'N/A' else f.nivel }}
+                            </td>
+                            {% if f.item == 'Batería' %}
+                            <td class="fluido-vacio"></td>
+                            {% else %}
+                            <td class="fluido-caja">
+                                {{ '-' if (not f.estado or f.estado == 'N/A') else f.estado }}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="fluidos-comentarios-caja">
+                    {% if formato.fluidos_comentarios %}
+                        {{ formato.fluidos_comentarios | e | replace('\n', '<br>') | safe }}
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PÁGINA 2: ANEXOS FOTOGRÁFICOS Y COMENTARIOS GENERALES -->
+    {% if (formato.anexos_fotograficos and formato.anexos_fotograficos | length > 0) or formato.comentarios_generales %}
+    <div class="pagina-anexos">
+        {% if formato.anexos_fotograficos and formato.anexos_fotograficos | length > 0 %}
+        <h3 class="anexos-titulo">ANEXOS FOTOGRÁFICOS ( UNIDAD {{ formato.unidad }} )</h3>
+        <div class="anexos-galeria">
+            {% for anexo in formato.anexos_fotograficos %}
+            <div class="anexo-item">
+                <img src="{{ '..' + anexo if anexo.startswith('/') else anexo }}" alt="Anexo {{ loop.index }}">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if formato.comentarios_generales %}
+        <div class="comentarios-finales-caja">
+            <div class="comentarios-titulo">Comentarios:</div>
+            {{ formato.comentarios_generales | e | replace('\n', '<br>') | safe }}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</body>
+
+</html>

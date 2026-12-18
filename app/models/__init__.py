@@ -24,3 +24,4 @@ from app.models.reporte_mantenimiento import (
     ReporteMantenimientoParte,
     ReporteMantenimientoParteImagen,
 )
+from app.models.formato_montacargas import FormatoMontacargas

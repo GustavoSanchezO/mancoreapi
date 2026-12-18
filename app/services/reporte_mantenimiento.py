@@ -99,13 +99,20 @@ def _validar_cliente_activo(db: Session, cliente_id: int, usuario: Usuario) -> C
 
 
 def _limpiar_archivos_huerfanos(db: Session, rutas: list[str]) -> None:
+    from app.models.formato_montacargas import FormatoMontacargas
+
+    rutas_montacargas: set[str] = set()
+    for (anexos_json,) in db.query(FormatoMontacargas.anexos_fotograficos).all():
+        if anexos_json:
+            rutas_montacargas.update(anexos_json)
+
     for ruta in set(rutas):
         if not ruta or not ruta.startswith("/static/anexos/"):
             continue
         en_cotizacion = db.query(AnexoFotografico.id).filter(AnexoFotografico.ruta_imagen == ruta).first()
         en_anexo_rep = db.query(ReporteMantenimientoAnexo.id).filter(ReporteMantenimientoAnexo.ruta_imagen == ruta).first()
         en_parte_rep = db.query(ReporteMantenimientoParteImagen.id).filter(ReporteMantenimientoParteImagen.ruta_imagen == ruta).first()
-        if en_cotizacion or en_anexo_rep or en_parte_rep:
+        if en_cotizacion or en_anexo_rep or en_parte_rep or ruta in rutas_montacargas:
             continue
 
         file_name = ruta.split("/")[-1]

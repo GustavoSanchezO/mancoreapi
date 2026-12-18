@@ -331,6 +331,27 @@ def purgar_usuario_test(db: Session, usuario_id: int) -> bool:
                     if os.path.exists(file_path):
                         os.remove(file_path)
 
+        # 1c. Formatos de Montacargas pertenecientes al usuario o a sus clientes
+        from app.models.formato_montacargas import FormatoMontacargas
+        fmt_condiciones = [FormatoMontacargas.usuario_id == usuario.id]
+        if cliente_ids:
+            fmt_condiciones.append(FormatoMontacargas.cliente_id.in_(cliente_ids))
+        formatos_usuario = db.query(FormatoMontacargas).filter(or_(*fmt_condiciones)).all()
+        if formatos_usuario:
+            import os
+            rutas_fmt = []
+            for fmt in formatos_usuario:
+                rutas_fmt.extend(fmt.anexos_fotograficos or [])
+            db.query(FormatoMontacargas).filter(
+                FormatoMontacargas.id.in_([f.id for f in formatos_usuario])
+            ).delete(synchronize_session=False)
+            for ruta in rutas_fmt:
+                if ruta and ruta.startswith("/static/anexos/"):
+                    file_name = ruta.split("/")[-1]
+                    file_path = os.path.join("app/static/anexos", file_name)
+                    if os.path.exists(file_path):
+                        os.remove(file_path)
+
         # 2. Desvincular materiales para evitar FK en otras cotizaciones
         if material_ids:
             db.query(MaterialCotizacion).filter(MaterialCotizacion.material_id.in_(material_ids)).update({MaterialCotizacion.material_id: None}, synchronize_session=False)

@@ -43,6 +43,19 @@ def generar_pdf(datos):
     return BytesIO(pdf)
 
 
+def generar_pdf_formato_montacargas(datos):
+    template = templates.get_template("formato_montacargas.html")
+
+    html = template.render(formato=datos)
+
+    pdf = HTML(
+        string=html,
+        base_url=str(TEMPLATES_DIR)
+    ).write_pdf()
+
+    return BytesIO(pdf)
+
+
 def generar_pdf_reporte_mantenimiento(datos):
     template = templates.get_template("reporte_mantenimiento.html")
 

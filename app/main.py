@@ -16,6 +16,7 @@ from app.routes.dashboard import router as dashboard_router
 from app.routes.nota_importante import router as nota_importante_router
 from app.routes.upload import router as upload_router
 from app.routes.reporte_mantenimiento import router as reporte_mantenimiento_router
+from app.routes.formato_montacargas import router as formato_montacargas_router
 
 import asyncio
 from contextlib import asynccontextmanager
@@ -114,3 +115,4 @@ app.include_router(dashboard_router)
 app.include_router(nota_importante_router)
 app.include_router(upload_router)
 app.include_router(reporte_mantenimiento_router)
+app.include_router(formato_montacargas_router)
